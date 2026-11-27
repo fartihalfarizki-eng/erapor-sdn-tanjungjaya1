@@ -58,7 +58,6 @@
       color: #0f172a;
     }
 
-    /* Scrollbar rapi */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -98,7 +97,6 @@
       vertical-align: top;
     }
 
-    /* Aturan Cetak (@media print) */
     @media print {
       @page {
         size: A4 portrait;
@@ -148,7 +146,7 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- 1. PORTAL MASUK (LOGIN SCREEN) ANTI-GAGAL                               -->
+  <!-- 1. PORTAL MASUK (LOGIN SCREEN)                                          -->
   <!-- ======================================================================= -->
   <section id="login-screen" class="min-h-screen flex flex-col lg:flex-row bg-slate-100">
     <!-- Panel Kiri: Identitas SD Negeri Tanjungjaya 1 & Login Cepat 1-Klik -->
@@ -159,7 +157,7 @@
       <div class="relative z-10 space-y-5">
         <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3.5 py-1.5 rounded-full text-xs font-semibold text-emerald-300">
           <span>●</span>
-          <span>KURIKULUM MERDEKA • SINKRON DAPODIK</span>
+          <span>KURIKULUM MERDEKA • SINKRON DAPODIK & CLOUD</span>
         </div>
 
         <div class="flex items-center gap-4">
@@ -173,8 +171,16 @@
         </div>
 
         <p class="text-blue-100 text-sm leading-relaxed">
-          Portal Penilaian Hasil Belajar Digital jenjang Sekolah Dasar (Fase A: Kelas 1–2, Fase B: Kelas 3–4, Fase C: Kelas 5–6). Mendukung impor langsung file unduhan Excel Dapodik (.xlsx/.xls) serta cetak E-Rapor resmi A4.
+          Portal Penilaian Hasil Belajar Digital jenjang Sekolah Dasar (Fase A: Kelas 1–2, Fase B: Kelas 3–4, Fase C: Kelas 5–6). Mendukung sinkronisasi database bersama lintas perangkat serta impor/ekspor Excel Dapodik.
         </p>
+
+        <!-- Status Cloud di Layar Login -->
+        <div id="login-cloud-banner" class="bg-white/10 border border-white/15 rounded-xl px-4 py-2.5 text-xs flex items-center justify-between gap-2">
+          <span id="login-cloud-status-text" class="text-blue-100">Memeriksa koneksi database cloud...</span>
+          <button type="button" onclick="pullFromCloud(true)" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold shrink-0">
+            🔄 Muat Data Cloud
+          </button>
+        </div>
 
         <!-- Login Cepat 1-Klik -->
         <div class="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-3 backdrop-blur-xs">
@@ -218,11 +224,10 @@
         <div>
           <span class="text-xs font-bold uppercase tracking-wider text-eduEmerald-600">Autentikasi Pengguna</span>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Masuk ke E-Rapor Sekolah</h2>
-          <p class="text-sm text-slate-500 mt-1">Pilih peran pengguna di bawah ini. Kredensial bawaan sudah terisi otomatis sehingga Anda bisa langsung masuk.</p>
+          <p class="text-sm text-slate-500 mt-1">Pilih peran pengguna di bawah ini. Setiap perubahan nilai atau data akan otomatis tersinkron ke semua perangkat.</p>
         </div>
 
         <form id="login-form" onsubmit="handleLoginSubmit(event)" class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-          <!-- Tab / Pilihan Peran -->
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Peran Pengguna</label>
             <select id="login-role-select" onchange="onLoginRoleChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-eduBlue-600">
@@ -258,9 +263,7 @@
           <!-- Sub-pilihan Siswa -->
           <div id="login-sub-siswa" class="hidden">
             <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih Peserta Didik (atau ketik NISN di bawah)</label>
-            <select id="login-student-select" onchange="onLoginStudentSelect()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-eduBlue-600">
-              <!-- Diisi dinamis oleh JS -->
-            </select>
+            <select id="login-student-select" onchange="onLoginStudentSelect()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-eduBlue-600"></select>
           </div>
 
           <div>
@@ -286,13 +289,11 @@
   <!-- 2. SHELL UTAMA APLIKASI (SIDEBAR + TOPBAR + KONTEN DINAMIS)             -->
   <!-- ======================================================================= -->
   <div id="app-shell" class="hidden min-h-screen flex bg-slate-100">
-    <!-- Backdrop Mobile Sidebar -->
     <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="no-print fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
 
     <!-- Sidebar Navigasi -->
     <aside id="sidebar" class="no-print fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-eduBlue-950 text-white flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0">
       <div>
-        <!-- Brand Header -->
         <div class="p-5 border-b border-white/10 flex items-center justify-between">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-eduEmerald-500 flex items-center justify-center font-extrabold text-sm text-white shrink-0 shadow-md">
@@ -306,7 +307,6 @@
           <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-blue-200 hover:bg-white/10 text-sm font-bold">✕</button>
         </div>
 
-        <!-- Info Tahun Ajaran -->
         <div class="px-5 py-3 bg-eduBlue-900/80 border-b border-white/10">
           <div class="flex items-center justify-between text-[11px] text-blue-200">
             <span>Tahun Pelajaran</span>
@@ -315,13 +315,9 @@
           <div id="sidebar-ta-semester" class="text-xs font-bold text-white mt-1">2026/2027 • Semester Ganjil</div>
         </div>
 
-        <!-- Menu Navigasi -->
-        <nav id="sidebar-nav" class="p-3.5 space-y-1 overflow-y-auto max-h-[calc(100vh-230px)]">
-          <!-- Dirender dinamis -->
-        </nav>
+        <nav id="sidebar-nav" class="p-3.5 space-y-1 overflow-y-auto max-h-[calc(100vh-230px)]"></nav>
       </div>
 
-      <!-- Footer Profil User & Logout -->
       <div class="p-4 border-t border-white/10 bg-eduBlue-900/60">
         <div class="flex items-center gap-3 mb-3">
           <div id="sidebar-user-avatar" class="w-9 h-9 rounded-full bg-eduEmerald-600 flex items-center justify-center font-extrabold text-xs shrink-0">
@@ -353,6 +349,15 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
+          <!-- Indikator & Tombol Sinkronisasi Cloud -->
+          <button type="button" onclick="pullFromCloud(true)" id="cloud-sync-btn"
+            class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-eduBlue-50 text-slate-700 text-xs font-bold transition flex items-center gap-1.5"
+            title="Tarik pembaruan data terbaru dari Cloud">
+            <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="cloud-sync-label" class="hidden md:inline">Mode Lokal</span>
+            <span>🔄</span>
+          </button>
+
           <div class="hidden xl:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
             <span class="text-[11px] font-semibold text-slate-500 px-2">Ganti Cepat:</span>
             <button type="button" onclick="quickLogin('admin')" id="pill-admin" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">Admin</button>
@@ -367,19 +372,227 @@
         </div>
       </header>
 
-      <!-- Main Dynamic Content -->
-      <main id="main-content" class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
-        <!-- Halaman aktif dirender di sini -->
-      </main>
+      <main id="main-content" class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto"></main>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- JAVASCRIPT LOGIC: STATE, DATA SD NEGERI TANJUNGJAYA 1, DAPODIK & RENDER -->
+  <!-- JAVASCRIPT LOGIC: SINKRONISASI CLOUD SUPABASE + DAPODIK + E-RAPOR       -->
   <!-- ======================================================================= -->
   <script>
-    // Kunci penyimpanan baru agar bersih dari konflik cache/versi lama
     const STORAGE_KEY = 'erapor_sdntanjungjaya1_v2';
+    const CLOUD_CFG_STORAGE_KEY = 'erapor_sdntanjungjaya1_cloud_cfg';
+    const CLOUD_ROW_ID = 'sdn_tanjungjaya1_20600704';
+
+    // =========================================================================
+    // KONFIGURASI DATABASE BERSAMA (SUPABASE)
+    // Tempel Project URL dan Anon Key Supabase Anda di bawah ini agar langsung
+    // aktif untuk semua guru tanpa perlu isi ulang di tiap perangkat:
+    // =========================================================================
+    const DEFAULT_CLOUD_CONFIG = {
+      url: '',      // Contoh: 'https://abcdefg.supabase.co'
+      anonKey: ''   // Contoh: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+    };
+
+    function getCloudConfig() {
+      if (DEFAULT_CLOUD_CONFIG.url && DEFAULT_CLOUD_CONFIG.anonKey) {
+        return {
+          url: DEFAULT_CLOUD_CONFIG.url.replace(/\/+$/, ''),
+          anonKey: DEFAULT_CLOUD_CONFIG.anonKey.trim()
+        };
+      }
+      try {
+        const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_STORAGE_KEY) || '{}');
+        if (saved.url && saved.anonKey) {
+          return {
+            url: saved.url.replace(/\/+$/, ''),
+            anonKey: saved.anonKey.trim()
+          };
+        }
+      } catch (_) {}
+      return { url: '', anonKey: '' };
+    }
+
+    function isCloudConfigured() {
+      const cfg = getCloudConfig();
+      return Boolean(cfg.url && cfg.anonKey);
+    }
+
+    let cloudState = {
+      status: isCloudConfigured() ? 'connecting' : 'local', // 'local' | 'connecting' | 'synced' | 'saving' | 'error'
+      lastUpdatedAt: null,
+      pushTimer: null,
+      pollTimer: null
+    };
+
+    function updateCloudStatusUI(status, customText = '') {
+      cloudState.status = status;
+      const dot = document.getElementById('cloud-sync-dot');
+      const label = document.getElementById('cloud-sync-label');
+      const loginText = document.getElementById('login-cloud-status-text');
+
+      const map = {
+        local: {
+          dotClass: 'w-2 h-2 rounded-full bg-amber-400',
+          short: 'Mode Lokal (Belum Cloud)',
+          long: 'Database Cloud belum dihubungkan (data tersimpan di browser ini).'
+        },
+        connecting: {
+          dotClass: 'w-2 h-2 rounded-full bg-blue-400 animate-pulse',
+          short: 'Menghubungkan Cloud...',
+          long: 'Menghubungkan ke database bersama SD Negeri Tanjungjaya 1...'
+        },
+        saving: {
+          dotClass: 'w-2 h-2 rounded-full bg-blue-500 animate-ping',
+          short: 'Menyimpan ke Cloud...',
+          long: 'Menyimpan pembaruan ke database bersama...'
+        },
+        synced: {
+          dotClass: 'w-2 h-2 rounded-full bg-emerald-500',
+          short: 'Tersinkron Cloud',
+          long: customText || 'Terhubung ke Database Bersama (otomatis update ke semua guru).'
+        },
+        error: {
+          dotClass: 'w-2 h-2 rounded-full bg-rose-500',
+          short: 'Gagal Sinkron Cloud',
+          long: customText || 'Gagal terhubung ke Cloud. Periksa URL/Anon Key Supabase atau koneksi internet.'
+        }
+      };
+
+      const info = map[status] || map.local;
+      if (dot) dot.className = info.dotClass;
+      if (label) label.textContent = info.short;
+      if (loginText) loginText.textContent = customText || info.long;
+    }
+
+    // Tarik data terbaru dari Supabase
+    async function pullFromCloud(showNotification = false) {
+      const cfg = getCloudConfig();
+      if (!cfg.url || !cfg.anonKey) {
+        updateCloudStatusUI('local');
+        return false;
+      }
+
+      updateCloudStatusUI('connecting');
+      try {
+        const endpoint = `${cfg.url}/rest/v1/erapor_store?id=eq.${CLOUD_ROW_ID}&select=payload,updated_at`;
+        const res = await fetch(endpoint, {
+          method: 'GET',
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${cfg.anonKey}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+          const remotePayload = rows[0].payload;
+          const remoteUpdated = rows[0].updated_at || null;
+
+          if (
+            remotePayload.school &&
+            Array.isArray(remotePayload.students) &&
+            Array.isArray(remotePayload.subjects) &&
+            remotePayload.grades
+          ) {
+            const hasChanged = remoteUpdated !== cloudState.lastUpdatedAt;
+            cloudState.lastUpdatedAt = remoteUpdated;
+            appState.data = remotePayload;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(remotePayload));
+
+            updateLoginSchoolHeader();
+            populateLoginStudentDropdown();
+            if (appState.auth.isLoggedIn && hasChanged) {
+              syncShellUI();
+              renderCurrentPage();
+            }
+          }
+          const timeLabel = remoteUpdated
+            ? new Date(remoteUpdated).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            : 'baru saja';
+          updateCloudStatusUI('synced', `Tersinkron Cloud (Update: ${timeLabel})`);
+          if (showNotification) showToast('Data terbaru berhasil dimuat dari Cloud!', 'success');
+          return true;
+        } else {
+          // Baris pertama kali belum ada di Supabase -> unggah data awal
+          await pushToCloudNow(false);
+          if (showNotification) showToast('Database Cloud diinisialisasi dengan data SD Negeri Tanjungjaya 1.', 'success');
+          return true;
+        }
+      } catch (err) {
+        console.error('Pull Cloud error:', err);
+        updateCloudStatusUI('error', 'Gagal memuat data dari Cloud. Cek tabel erapor_store di Supabase.');
+        if (showNotification) showToast('Gagal terhubung ke Supabase. Pastikan SQL tabel sudah dibuat.', 'error');
+        return false;
+      }
+    }
+
+    // Kirim pembaruan data ke Supabase (debounced agar tidak spam saat mengetik)
+    function schedulePushToCloud() {
+      if (!isCloudConfigured()) return;
+      updateCloudStatusUI('saving');
+      clearTimeout(cloudState.pushTimer);
+      cloudState.pushTimer = setTimeout(() => {
+        pushToCloudNow(false);
+      }, 650);
+    }
+
+    async function pushToCloudNow(showNotification = false) {
+      const cfg = getCloudConfig();
+      if (!cfg.url || !cfg.anonKey) return false;
+
+      updateCloudStatusUI('saving');
+      try {
+        const nowIso = new Date().toISOString();
+        const endpoint = `${cfg.url}/rest/v1/erapor_store?on_conflict=id`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${cfg.anonKey}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates,return=representation'
+          },
+          body: JSON.stringify({
+            id: CLOUD_ROW_ID,
+            payload: appState.data,
+            updated_at: nowIso
+          })
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const savedRows = await res.json();
+        cloudState.lastUpdatedAt = (savedRows && savedRows[0] && savedRows[0].updated_at) || nowIso;
+        const timeLabel = new Date(cloudState.lastUpdatedAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        updateCloudStatusUI('synced', `Tersinkron Cloud (Tersimpan: ${timeLabel})`);
+        if (showNotification) showToast('Seluruh perubahan berhasil disimpan ke Cloud!', 'success');
+        return true;
+      } catch (err) {
+        console.error('Push Cloud error:', err);
+        updateCloudStatusUI('error', 'Gagal menyimpan ke Cloud.');
+        if (showNotification) showToast('Gagal menyimpan perubahan ke Cloud.', 'error');
+        return false;
+      }
+    }
+
+    function startCloudAutoPolling() {
+      if (cloudState.pollTimer) clearInterval(cloudState.pollTimer);
+      cloudState.pollTimer = setInterval(() => {
+        // Jangan menimpa saat pengguna sedang mengetik di dalam input/textarea
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+        if (cloudState.status === 'saving') return;
+        pullFromCloud(false);
+      }, 25000); // Cek pembaruan setiap 25 detik
+    }
 
     // Helper Pemetaan Fase Kurikulum Merdeka Jenjang SD
     function getFaseByKelas(kelasStr) {
@@ -549,7 +762,7 @@
       data: loadAppDataSafely(),
       auth: {
         isLoggedIn: false,
-        role: 'admin', // 'admin' | 'walikelas' | 'gurumapel' | 'siswa'
+        role: 'admin',
         userName: 'Administrator SDN Tanjungjaya 1',
         assignedKelas: 'Kelas 6',
         assignedMapelKode: 'PAI',
@@ -561,14 +774,13 @@
         selectedKelasFilter: 'ALL',
         selectedInputKelas: 'Kelas 6',
         selectedMapelId: 'mapel-pai',
-        gradeViewMode: 'per-mapel', // 'per-mapel' | 'leger'
+        gradeViewMode: 'per-mapel',
         selectedRaporKelas: 'Kelas 6',
         selectedRaporStudentId: 'sis-1',
         pendingDapodikImport: null
       }
     };
 
-    // Muat data localStorage dengan auto-reset jika rusak / konflik versi
     function loadAppDataSafely() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -587,38 +799,39 @@
           }
         }
       } catch (err) {
-        console.warn('Data localStorage rusak, melakukan auto-reset ke data awal:', err);
         try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
       }
       const fresh = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      saveAppDataSafely(fresh);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh)); } catch (_) {}
       return fresh;
     }
 
-    function saveAppDataSafely(targetData = appState.data) {
+    // Simpan ke localStorage sekaligus jadwalkan sinkronisasi ke Cloud
+    function saveAppDataSafely(targetData = appState.data, syncCloud = true) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(targetData));
       } catch (err) {
         console.error('Gagal menyimpan ke localStorage:', err);
+      }
+      if (syncCloud) {
+        schedulePushToCloud();
       }
     }
 
     function hardResetLocalStorage() {
       try {
         localStorage.removeItem(STORAGE_KEY);
-        // Bersihkan juga key lama jika ada
         localStorage.removeItem('erapor_sdn_tanjungjaya1_v2_data');
         localStorage.removeItem('erapor_sekolah_v1_data');
       } catch (_) {}
       appState.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
       appState.data.grades = generateInitialGrades(appState.data.students, appState.data.subjects);
-      saveAppDataSafely();
+      saveAppDataSafely(appState.data, true);
       populateLoginStudentDropdown();
       updateLoginSchoolHeader();
-      showToast('Cache browser dibersihkan & data SD Negeri Tanjungjaya 1 dimuat ulang.', 'success');
+      showToast('Data SD Negeri Tanjungjaya 1 dimuat ulang ke pengaturan awal.', 'success');
     }
 
-    // Helper Guru & Rombel
     function getTeacherByKelas(kelasStr) {
       const list = appState.data.school.teachers || [];
       return list.find(t => t.roleType === 'walikelas' && t.target.toLowerCase() === String(kelasStr || '').toLowerCase()) || {
@@ -645,7 +858,6 @@
       const slm = Number(entry.sumatif) || 0;
       const sas = Number(entry.sas) || 0;
 
-      // Rumus Kurikulum Merdeka SD: 40% Formatif + 30% SLM + 30% SAS
       const nilaiAkhir = Math.round((f * 0.4) + (slm * 0.3) + (sas * 0.3));
       const kktp = Number(subject.kktp) || 75;
       const tuntas = nilaiAkhir >= kktp;
@@ -682,7 +894,7 @@
     }
 
     // =========================================================================
-    // SISTEM LOGIN & HAK AKSES ANTI-GAGAL
+    // SISTEM LOGIN & HAK AKSES
     // =========================================================================
     function updateLoginSchoolHeader() {
       const s = appState.data.school;
@@ -750,7 +962,6 @@
         const kode = document.getElementById('login-mapel-teacher-select').value;
         quickLogin('gurumapel', kode);
       } else if (role === 'siswa') {
-        // Cocokkan berdasarkan input NISN/NIS jika diketik manual, atau dropdown
         const typedStudent = appState.data.students.find(s => s.nisn === username || s.nis === username);
         const dropId = document.getElementById('login-student-select').value;
         const finalId = typedStudent ? typedStudent.id : dropId;
@@ -822,7 +1033,7 @@
       { id: 'input-nilai', label: '📝 Input & Leger Nilai', roles: ['admin', 'walikelas', 'gurumapel'] },
       { id: 'cetak-rapor', label: '🖨️ Cetak E-Rapor (A4)', roles: ['admin', 'walikelas', 'siswa'] },
       { id: 'mata-pelajaran', label: '📚 Mata Pelajaran & KKTP', roles: ['admin'] },
-      { id: 'pengaturan', label: '⚙️ Profil Sekolah & Backup', roles: ['admin', 'walikelas'] }
+      { id: 'pengaturan', label: '☁️ Cloud, Profil & Backup', roles: ['admin', 'walikelas'] }
     ];
 
     function syncShellUI() {
@@ -916,8 +1127,8 @@
         subEl.textContent = 'Pengaturan mata pelajaran SD, nilai ketuntasan (KKTP), dan guru pengampu';
         main.innerHTML = renderSubjectsPage();
       } else if (page === 'pengaturan') {
-        titleEl.textContent = 'Profil Sekolah, Tenaga Pendidik & Cadangan Data';
-        subEl.textContent = 'Pengaturan kop sekolah, tanggal pembagian rapor, daftar guru, dan backup JSON';
+        titleEl.textContent = 'Koneksi Cloud, Profil Sekolah & Backup';
+        subEl.textContent = 'Sinkronisasi database bersama lintas perangkat, kop sekolah, dan daftar guru';
         main.innerHTML = renderSettingsPage();
       }
     }
@@ -944,7 +1155,6 @@
       const avgAll = totalCells ? (totalScore / totalCells).toFixed(1) : '0.0';
       const tuntasPct = totalCells ? Math.round((totalTuntas / totalCells) * 100) : 0;
 
-      // Peringkat 5 besar siswa berdasarkan rata-rata nilai
       const rankedStudents = [...students]
         .map(st => ({ ...st, avg: Number(getStudentAverage(st.id)) }))
         .sort((a, b) => b.avg - a.avg)
@@ -978,6 +1188,17 @@
               </div>
             </div>
           </div>
+
+          ${!isCloudConfigured() ? `
+            <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs text-amber-950">
+                <strong class="font-extrabold">Info Sinkronisasi Lintas Perangkat:</strong> Database Cloud (Supabase) belum diisi. Saat ini data masih tersimpan lokal di browser ini saja.
+              </div>
+              <button type="button" onclick="navigateTo('pengaturan')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0">
+                ☁️ Hubungkan Cloud Sekarang
+              </button>
+            </div>
+          ` : ''}
 
           <!-- 4 Kartu Statistik -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1123,13 +1344,12 @@
 
       return `
         <div class="space-y-5">
-          <!-- Panel Sinkronisasi Excel Dapodik -->
           <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Format Standar Dapodik (.xlsx / .xls / .csv)</span>
                 <h3 class="font-extrabold text-slate-900 text-base mt-1">Impor & Ekspor Data Peserta Didik Dapodik</h3>
-                <p class="text-xs text-slate-500">Otomatis melewati baris judul kop atas Dapodik dan mendeteksi kolom Nama, NIPD, JK, NISN, TTL, NIK, Agama, Alamat, Rombel, Ayah, Ibu, Wali.</p>
+                <p class="text-xs text-slate-500">Otomatis melewati baris judul kop atas unduhan Dapodik dan mendeteksi kolom Nama, NIPD, JK, NISN, TTL, NIK, Agama, Alamat, Rombel, Ayah, Ibu, Wali.</p>
               </div>
 
               <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -1149,7 +1369,6 @@
               </div>
             </div>
 
-            <!-- Filter Kelas & Pencarian -->
             <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2">
                 <select onchange="setKelasFilter(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold text-slate-800 bg-white">
@@ -1171,7 +1390,6 @@
             </div>
           </div>
 
-          <!-- Tabel Data Siswa -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -1241,7 +1459,6 @@
       renderCurrentPage();
     }
 
-    // Normalisasi nama rombel Dapodik ke Kelas 1 - Kelas 6
     function normalizeDapodikRombel(raw) {
       const str = String(raw || '').trim().toUpperCase();
       if (!str) return 'Kelas 1';
@@ -1254,14 +1471,12 @@
       return String(raw).trim();
     }
 
-    // Impor Excel Dapodik (.xlsx / .xls / .csv) dengan fallback aman bila offline
     function handleDapodikUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
 
       const ext = file.name.split('.').pop().toLowerCase();
 
-      // Fallback pembacaan CSV/TSV murni jika SheetJS tidak termuat (offline)
       if (typeof XLSX === 'undefined') {
         if (ext === 'csv' || ext === 'tsv') {
           const readerText = new FileReader();
@@ -1303,7 +1518,6 @@
         return;
       }
 
-      // Cari baris header (melewati baris judul kop atas unduhan Dapodik)
       let headerIdx = -1;
       for (let i = 0; i < Math.min(rows.length, 15); i++) {
         const lowerRow = rows[i].map(c => String(c || '').trim().toLowerCase());
@@ -1884,7 +2098,6 @@
 
       return `
         <div class="space-y-5">
-          <!-- Bar Kontrol Filter Kelas, Mapel, Mode & Ekspor Leger -->
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
               <select onchange="changeGradeKelas(this.value)" class="px-3.5 py-2 rounded-xl border border-eduBlue-300 bg-eduBlue-50/60 text-xs sm:text-sm font-extrabold text-eduBlue-900">
@@ -1950,7 +2163,7 @@
               <div class="text-xs font-extrabold text-eduBlue-900">${selectedKelas} (Fase ${getFaseByKelas(selectedKelas)}) • Wali Kelas: ${wali.nama}</div>
               <div class="text-[11px] text-slate-600">Mapel: <strong>${subject.nama}</strong> • Bobot NA: <strong>40% Formatif + 30% SLM + 30% SAS</strong> • KKTP: <strong>${subject.kktp}</strong></div>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold self-start sm:self-auto">✓ Auto-Save Aktif</span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold self-start sm:self-auto">✓ Auto-Save & Sinkron Cloud</span>
           </div>
 
           <div class="overflow-x-auto">
@@ -2278,7 +2491,6 @@
 
       return `
         <div class="space-y-6">
-          <!-- Toolbar Pemilihan Siswa & Tombol Print -->
           <div class="no-print bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1">
               ${!isStudentMode ? `
@@ -2307,9 +2519,7 @@
             </div>
           </div>
 
-          <!-- LEMBAR RAPOR RESMI SD NEGERI TANJUNGJAYA 1 (FORMAT A4) -->
           <div class="rapor-a4">
-            <!-- KOP SURAT SEKOLAH -->
             <div style="border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 12px; display: flex; align-items: center; gap: 14px;">
               <div style="width: 60px; height: 60px; border: 2px solid #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: bold; font-size: 9.5pt; text-align: center; line-height: 1.15;">
                 TUT WURI<br>HANDAYANI
@@ -2323,13 +2533,11 @@
               </div>
             </div>
 
-            <!-- JUDUL LAPORAN -->
             <div style="text-align: center; margin-bottom: 12px;">
               <div style="font-size: 11.5pt; font-weight: bold;">LAPORAN HASIL BELAJAR PESERTA DIDIK (E-RAPOR)</div>
               <div style="font-size: 10pt; font-weight: bold;">${school.kurikulum.toUpperCase()} — JENJANG SEKOLAH DASAR</div>
             </div>
 
-            <!-- IDENTITAS PESERTA DIDIK -->
             <table class="clean" style="width: 100%; margin-bottom: 12px;">
               <tr>
                 <td style="width: 22%;">Nama Peserta Didik</td>
@@ -2362,7 +2570,6 @@
               </tr>
             </table>
 
-            <!-- A. CAPAIAN HASIL BELAJAR -->
             <div style="font-weight: bold; font-size: 10.5pt; margin-bottom: 5px;">A. CAPAIAN HASIL BELAJAR</div>
             <table class="bordered" style="margin-bottom: 12px;">
               <thead>
@@ -2401,7 +2608,6 @@
               </tbody>
             </table>
 
-            <!-- B. KOKURIKULER / PROJEK P5 -->
             <div style="font-weight: bold; font-size: 10.5pt; margin-bottom: 5px;">B. KOKURIKULER (PROJEK PENGUATAN PROFIL PELAJAR PANCASILA)</div>
             <table class="bordered" style="margin-bottom: 12px;">
               <tr>
@@ -2411,7 +2617,6 @@
               </tr>
             </table>
 
-            <!-- C. EKSTRAKURIKULER -->
             <div style="font-weight: bold; font-size: 10.5pt; margin-bottom: 5px;">C. KEGIATAN EKSTRAKURIKULER</div>
             <table class="bordered" style="margin-bottom: 12px;">
               <thead>
@@ -2434,7 +2639,6 @@
               </tbody>
             </table>
 
-            <!-- D. KETIDAKHADIRAN & E. CATATAN WALI KELAS -->
             <div style="display: flex; gap: 14px; margin-bottom: 16px;">
               <div style="width: 40%;">
                 <div style="font-weight: bold; font-size: 10.5pt; margin-bottom: 5px;">D. KETIDAKHADIRAN</div>
@@ -2466,7 +2670,6 @@
               </div>
             </div>
 
-            <!-- BLOK TANDA TANGAN ORANG TUA, WALI KELAS & KEPALA SEKOLAH -->
             <table class="clean" style="width: 100%; margin-top: 12px;">
               <tr>
                 <td style="width: 35%;">
@@ -2512,15 +2715,55 @@
     }
 
     // =========================================================================
-    // HALAMAN 6: PENGATURAN SEKOLAH, TENAGA PENDIDIK & BACKUP JSON
+    // HALAMAN 6: KONEKSI CLOUD SUPABASE, PROFIL SEKOLAH & BACKUP JSON
     // =========================================================================
     function renderSettingsPage() {
       const s = appState.data.school;
       const teachers = s.teachers || [];
+      const cfg = getCloudConfig();
 
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div class="lg:col-span-8 space-y-6">
+            <!-- Form Koneksi Database Bersama (Supabase) -->
+            <form onsubmit="saveCloudConfigForm(event)" class="bg-white rounded-2xl border-2 border-eduBlue-200 shadow-xs p-6 space-y-4 text-xs">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-eduBlue-50 text-eduBlue-800 font-bold text-[11px]">Sinkronisasi Real-Time Lintas Perangkat</span>
+                  <h3 class="font-extrabold text-slate-900 text-base mt-1">Koneksi Database Bersama (Supabase Cloud)</h3>
+                  <p class="text-xs text-slate-500">Hubungkan agar setiap nilai yang diinput guru atau data yang diubah Admin langsung muncul di semua perangkat.</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-3">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Supabase Project URL</label>
+                  <input type="url" id="cloud-url-input" value="${cfg.url}" placeholder="https://xxxxxxxxxxxx.supabase.co"
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Supabase Anon / Public Key</label>
+                  <input type="text" id="cloud-key-input" value="${cfg.anonKey}" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                    class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono" />
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <div class="flex flex-wrap gap-2">
+                  <button type="submit" class="px-4 py-2.5 rounded-xl bg-eduBlue-800 hover:bg-eduBlue-900 text-white text-xs font-bold">
+                    💾 Simpan & Hubungkan Cloud
+                  </button>
+                  <button type="button" onclick="pushToCloudNow(true)" class="px-4 py-2.5 rounded-xl bg-eduEmerald-600 hover:bg-eduEmerald-700 text-white text-xs font-bold">
+                    ⬆️ Kirim Data Lokal ke Cloud
+                  </button>
+                  <button type="button" onclick="pullFromCloud(true)" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold">
+                    ⬇️ Tarik Data dari Cloud
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Profil Resmi Satuan Pendidikan -->
             <form onsubmit="saveSchoolProfile(event)" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-4 text-xs">
               <div class="border-b border-slate-100 pb-3">
                 <h3 class="font-extrabold text-slate-900 text-base">Profil Resmi Satuan Pendidikan</h3>
@@ -2572,7 +2815,7 @@
               </div>
             </form>
 
-            <!-- Daftar 8 Guru (6 Wali Kelas + 2 Guru Mapel) -->
+            <!-- Daftar 8 Guru -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
               <div class="p-5 border-b border-slate-100">
                 <h4 class="font-extrabold text-slate-900 text-sm">Daftar Tenaga Pendidik (6 Wali Kelas & 2 Guru Mapel)</h4>
@@ -2622,6 +2865,21 @@
           </div>
         </div>
       `;
+    }
+
+    async function saveCloudConfigForm(e) {
+      e.preventDefault();
+      const url = document.getElementById('cloud-url-input').value.trim().replace(/\/+$/, '');
+      const anonKey = document.getElementById('cloud-key-input').value.trim();
+
+      localStorage.setItem(CLOUD_CFG_STORAGE_KEY, JSON.stringify({ url, anonKey }));
+      if (url && anonKey) {
+        const ok = await pullFromCloud(true);
+        if (ok) startCloudAutoPolling();
+      } else {
+        updateCloudStatusUI('local');
+        showToast('Konfigurasi Cloud dikosongkan. Kembali ke mode lokal.', 'info');
+      }
     }
 
     function saveSchoolProfile(e) {
@@ -2748,6 +3006,13 @@
       updateLoginSchoolHeader();
       populateLoginStudentDropdown();
       onLoginRoleChange();
+
+      if (isCloudConfigured()) {
+        pullFromCloud(false);
+        startCloudAutoPolling();
+      } else {
+        updateCloudStatusUI('local');
+      }
     });
   </script>
 </body>
